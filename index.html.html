@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="貯坑高度">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1e3a8a">
+<title>高雄市南區資源回收廠垃圾貯坑高度紀錄單</title>
+
+<link id="apple-touch-icon" rel="apple-touch-icon" href="">
+<link id="favicon" rel="icon" type="image/png" href="">
+
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --line-green: #06c755;
+    --pdf-red: #dc2626;
+    --excel-green: #15803d;
+    --bg: #f1f5f9;
+    --text: #000000;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    padding-bottom: 40px;
+  }
+
+  /* Top Action Bar */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--primary);
+    color: white;
+    padding: 10px 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  }
+
+  .top-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .top-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .save-badge {
+    font-size: 11px;
+    background: rgba(255,255,255,0.2);
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+
+  .action-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+    opacity: 0.9;
+  }
+
+  .btn-line { background-color: var(--line-green); }
+  .btn-pdf { background-color: var(--pdf-red); }
+  .btn-excel { background-color: var(--excel-green); }
+  .btn-clear { background-color: #475569; }
+
+  /* Sheet Wrapper (Horizontal scroll on small mobile screens, exact form layout) */
+  .page-wrap {
+    max-width: 1020px;
+    margin: 14px auto;
+    padding: 0 10px;
+  }
+
+  .sheet-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    padding: 18px 16px 20px 16px;
+    border: 1px solid #cbd5e1;
+  }
+
+  .sheet {
+    min-width: 860px;
+    width: 100%;
+    margin: 0 auto;
+    background: #fff;
+  }
+
+  /* Title */
+  .doc-title {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin: 0 0 10px 0;
+    color: #000;
+  }
+
+  /* Date & Optional Shift/Operator Row */
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .roc-date-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .roc-input {
+    width: 46px;
+    border: none;
+    border-bottom: 1.5px solid #64748b;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    color: #000;
+    background: #f8fafc;
+    padding: 2px 0;
+  }
+  .roc-input.day-month {
+    width: 36px;
+  }
+  .roc-input:focus {
+    outline: none;
+    background: #eff6ff;
+    border-bottom-color: var(--primary);
+  }
+
+  .shift-quick-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .shift-pill {
+    border: 1px solid #94a3b8;
+    background: #f8fafc;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #1e293b;
+  }
+  .shift-pill.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .op-input {
+    width: 85px;
+    border: none;
+    border-bottom: 1.5px solid #64748b;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    background: #f8fafc;
+    padding: 2px 4px;
+  }
+
+  /* Main Data Table (Exact replica of uploaded image) */
+  .main-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 2px solid #000;
+  }
+
+  .main-table th, .main-table td {
+    border: 1px solid #000;
+    text-align: center;
+    vertical-align: middle;
+    padding: 0;
+    color: #000;
+  }
+
+  .col-label { width: 9%; }
+  .col-gate { width: 10.11%; }
+
+  .row-door th {
+    background-color: #d9d9d9;
+    font-size: 14px;
+    font-weight: 700;
+    height: 30px;
+  }
+
+  .row-rel td {
+    background-color: #f2f2f2;
+    font-size: 12.5px;
+    font-weight: 600;
+    height: 28px;
+  }
+  .row-rel td:first-child {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .row-height td {
+    height: 38px;
+    background: #fff;
+  }
+  .row-height td:first-child {
+    background-color: #d9d9d9;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .row-height-south td {
+    border-bottom: 2px solid #000;
+  }
+
+  .z-input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    color: #000;
+    background: transparent;
+    padding: 0 2px;
+  }
+
+  .z-input:focus {
+    outline: none;
+    background-color: #eff6ff;
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+
+  /* Remove number input arrows for cleaner sheet look */
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type=number] {
+    -moz-appearance: textfield;
+  }
+
+  /* Average Formula Section */
+  .avg-section {
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  .avg-heading {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 14px;
+    margin-bottom: 10px;
+    padding-left: 14px;
+  }
+
+  .avg-formula-line {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 28px;
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .paren-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 130px;
+  }
+
+  .calc-num {
+    color: #1d4ed8;
+    font-size: 20px;
+    padding: 0 8px;
+  }
+
+  /* Floor Plan & Compass Section (Exact replica of uploaded image) */
+  .bottom-layout {
+    display: flex;
+    align-items: stretch;
+    margin-top: 4px;
+  }
+
+  .plan-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 6.5% repeat(9, 1fr);
+    grid-template-rows: 16px 34px 26px 26px 22px;
+    align-items: stretch;
+  }
+
+  /* Left vertical "平面圖" box */
+  .plan-title-box {
+    grid-column: 1 / 2;
+    grid-row: 2 / 5;
+    border: 2px solid #000;
+    background-color: #d9d9d9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.4;
+    margin-right: 6px;
+  }
+
+  /* Furnace boxes (#4, #3, #2, #1) sit higher: rows 1 to 3 */
+  .furnace-box {
+    grid-row: 1 / 3;
+    border: 2px solid #000;
+    background-color: #e6e6e6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+    margin: 0 2px;
+  }
+
+  /* Platform boxes sit lower: rows 2 to 4 */
+  .platform-box {
+    grid-row: 2 / 4;
+    border: 1.5px solid #000;
+    background-color: #f2f2f2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 2px;
+    text-align: center;
+  }
+
+  .rel-sub-furnace {
+    grid-row: 3 / 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .rel-sub-platform {
+    grid-row: 4 / 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  /* Bottom scale numbers 18 down to 2 */
+  .scale-cell {
+    grid-row: 5 / 6;
+    border-top: 1.5px solid #000;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #334155;
+    padding-top: 2px;
+  }
+
+  /* Right Compass Box */
+  .compass-box {
+    width: 82px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.25;
+    padding-left: 6px;
+    margin-top: -18px;
+    user-select: none;
+  }
+
+  /* Tip Banner */
+  .install-tip {
+    margin-top: 12px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(15, 23, 42, 0.94);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 99px;
+    font-size: 14px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Print / Single-Page A4 Landscape PDF */
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 8mm;
+    }
+    body {
+      background: #fff;
+      padding: 0;
+    }
+    .top-bar, .install-tip, .toast, .no-print {
+      display: none !important;
+    }
+    .page-wrap {
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    .sheet-scroll {
+      box-shadow: none;
+      border: none;
+      padding: 0;
+      overflow: visible;
+    }
+    .sheet {
+      min-width: 100%;
+    }
+    .roc-input, .op-input {
+      background: transparent !important;
+      border-bottom: none !important;
+    }
+    .calc-num {
+      color: #000 !important;
+    }
+    .row-door th, .row-height td:first-child, .plan-title-box {
+      background-color: #d9d9d9 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .row-rel td, .platform-box {
+      background-color: #f2f2f2 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .furnace-box {
+      background-color: #e6e6e6 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Sticky Action Bar -->
+<div class="top-bar">
+  <div class="top-title-row">
+    <div class="top-title">🏭 高雄市南區資源回收廠垃圾貯坑高度紀錄單</div>
+    <div class="save-badge" id="saveStatus">✓ 已離線自動暫存</div>
+  </div>
+  <div class="action-buttons">
+    <button class="btn btn-line" onclick="exportLINE()">🟢 LINE 匯出</button>
+    <button class="btn btn-pdf" onclick="exportPDF()">🔴 開啟/下載 PDF</button>
+    <button class="btn btn-excel" onclick="exportExcel()">📗 匯出 Excel</button>
+    <button class="btn btn-clear" onclick="clearAllData()">🗑️ 清空重填</button>
+  </div>
+</div>
+
+<div class="page-wrap">
+  <div class="sheet-scroll">
+    <div class="sheet">
+
+      <!-- Document Title -->
+      <h1 class="doc-title">高雄市南區資源回收廠垃圾貯坑高度紀錄單</h1>
+
+      <!-- Date & Shift/Operator Bar -->
+      <div class="meta-row">
+        <div class="roc-date-group">
+          <input type="text" id="rocYear" class="roc-input" inputmode="numeric" placeholder="115" oninput="saveState()"> 年
+          <input type="text" id="rocMonth" class="roc-input day-month" inputmode="numeric" placeholder="12" oninput="saveState()"> 月
+          <input type="text" id="rocDay" class="roc-input day-month" inputmode="numeric" placeholder="21" oninput="saveState()"> 日
+        </div>
+
+        <div class="shift-quick-bar no-print">
+          <span>班別：</span>
+          <button type="button" class="shift-pill" id="pill-早班" onclick="setShift('早班', '08:00-16:00')">早班</button>
+          <button type="button" class="shift-pill" id="pill-中班" onclick="setShift('中班', '16:00-24:00')">中班</button>
+          <button type="button" class="shift-pill" id="pill-夜班" onclick="setShift('夜班', '00:00-08:00')">夜班</button>
+          <span style="margin-left:6px;">填表人：</span>
+          <input type="text" id="operatorName" class="op-input" placeholder="姓名" oninput="saveState()">
+        </div>
+
+        <div id="printMetaText" style="font-size:14px; display:none;"></div>
+      </div>
+
+      <!-- Main Table (Exact match to uploaded screenshot) -->
+      <table class="main-table">
+        <colgroup>
+          <col class="col-label">
+          <col class="col-gate"><col class="col-gate"><col class="col-gate">
+          <col class="col-gate"><col class="col-gate"><col class="col-gate">
+          <col class="col-gate"><col class="col-gate"><col class="col-gate">
+        </colgroup>
+        <thead>
+          <tr class="row-door">
+            <th>傾卸門</th>
+            <th>18號-南</th>
+            <th>16號-南</th>
+            <th>14號-南</th>
+            <th>12號-南</th>
+            <th>10號-南</th>
+            <th>8號-南</th>
+            <th>6號-南</th>
+            <th>4號-南</th>
+            <th>2號-南</th>
+          </tr>
+          <tr class="row-rel">
+            <td>相對位</td>
+            <td>東側維修平台</td>
+            <td>#4爐</td>
+            <td>14號平台</td>
+            <td>#3爐</td>
+            <td>10號平台</td>
+            <td>#2爐</td>
+            <td>6號平台</td>
+            <td>#1爐</td>
+            <td>西側維修平台</td>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- South Row -->
+          <tr class="row-height row-height-south">
+            <td>高度(Z)</td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="S" data-gate="18" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="S" data-gate="16" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="S" data-gate="14" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="S" data-gate="12" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="S" data-gate="10" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="S" data-gate="8" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="S" data-gate="6" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="S" data-gate="4" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="S" data-gate="2" oninput="calculate()"></td>
+          </tr>
+          <!-- North Row -->
+          <tr class="row-height">
+            <td>高度(Z)</td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="N" data-gate="18" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="N" data-gate="16" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="N" data-gate="14" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="N" data-gate="12" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="N" data-gate="10" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="N" data-gate="8" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="N" data-gate="6" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="N" data-gate="4" oninput="calculate()"></td>
+            <td><input type="number" step="0.01" inputmode="decimal" class="z-input" data-side="N" data-gate="2" oninput="calculate()"></td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="row-door">
+            <th>傾卸門</th>
+            <th>18號門-北</th>
+            <th>16號門-北</th>
+            <th>14號門-北</th>
+            <th>12號門-北</th>
+            <th>10號門-北</th>
+            <th>8號門-北</th>
+            <th>6號門-北</th>
+            <th>4號門-北</th>
+            <th>2號門-北</th>
+          </tr>
+        </tfoot>
+      </table>
+
+      <!-- Average Height Formula Display -->
+      <div class="avg-section">
+        <div class="avg-heading">貯坑平均高度為</div>
+        <div class="avg-formula-line">
+          <span class="paren-box"><span>(</span><span class="calc-num" id="sumDisplay"></span><span>)</span></span>
+          <span>÷</span>
+          <span id="countDisplay">18</span>
+          <span>=</span>
+          <span class="paren-box"><span>(</span><span class="calc-num" id="avgDisplay"></span><span>m)</span></span>
+        </div>
+      </div>
+
+      <!-- Floor Plan & Compass (Exact visual match to uploaded screenshot) -->
+      <div class="bottom-layout">
+        <div class="plan-grid">
+          <!-- Left Label -->
+          <div class="plan-title-box">平<br>面<br>圖</div>
+
+          <!-- Col 2: 東側維修平台 -->
+          <div class="platform-box" style="grid-column: 2 / 3;">東側維修平台</div>
+          <div class="rel-sub-platform" style="grid-column: 2 / 3;">18號門相對位</div>
+
+          <!-- Col 3: #4爐 -->
+          <div class="furnace-box" style="grid-column: 3 / 4;">#4爐</div>
+          <div class="rel-sub-furnace" style="grid-column: 3 / 4;">16號門相對位</div>
+
+          <!-- Col 4: 14平台 -->
+          <div class="platform-box" style="grid-column: 4 / 5;">14平台</div>
+          <div class="rel-sub-platform" style="grid-column: 4 / 5;">14號門相對位</div>
+
+          <!-- Col 5: #3爐 -->
+          <div class="furnace-box" style="grid-column: 5 / 6;">#3爐</div>
+          <div class="rel-sub-furnace" style="grid-column: 5 / 6;">12號門相對位</div>
+
+          <!-- Col 6: 10平台 -->
+          <div class="platform-box" style="grid-column: 6 / 7;">10平台</div>
+          <div class="rel-sub-platform" style="grid-column: 6 / 7;">10號門相對位</div>
+
+          <!-- Col 7: #2爐 -->
+          <div class="furnace-box" style="grid-column: 7 / 8;">#2爐</div>
+          <div class="rel-sub-furnace" style="grid-column: 7 / 8;">8號門相對位</div>
+
+          <!-- Col 8: 6平台 -->
+          <div class="platform-box" style="grid-column: 8 / 9;">6平台</div>
+          <div class="rel-sub-platform" style="grid-column: 8 / 9;">6號門相對位</div>
+
+          <!-- Col 9: #1爐 -->
+          <div class="furnace-box" style="grid-column: 9 / 10;">#1爐</div>
+          <div class="rel-sub-furnace" style="grid-column: 9 / 10;">4號門相對位</div>
+
+          <!-- Col 10: 西側維修平台 -->
+          <div class="platform-box" style="grid-column: 10 / 11;">西側維修平台</div>
+          <div class="rel-sub-platform" style="grid-column: 10 / 11;">2號門相對位</div>
+
+          <!-- Bottom Gate Scale Row -->
+          <div class="scale-cell" style="grid-column: 2 / 3;"><span>18</span></div>
+          <div class="scale-cell" style="grid-column: 3 / 4;"><span>17</span><span>16</span></div>
+          <div class="scale-cell" style="grid-column: 4 / 5;"><span>15</span><span>14</span></div>
+          <div class="scale-cell" style="grid-column: 5 / 6;"><span>13</span><span>12</span></div>
+          <div class="scale-cell" style="grid-column: 6 / 7;"><span>11</span><span>10</span></div>
+          <div class="scale-cell" style="grid-column: 7 / 8;"><span>9</span><span>8</span></div>
+          <div class="scale-cell" style="grid-column: 8 / 9;"><span>7</span><span>6</span></div>
+          <div class="scale-cell" style="grid-column: 9 / 10;"><span>5</span><span>4</span></div>
+          <div class="scale-cell" style="grid-column: 10 / 11;"><span>3</span><span>2</span></div>
+        </div>
+
+        <!-- Compass -->
+        <div class="compass-box">
+          <div>南</div>
+          <div>↑</div>
+          <div>東← &nbsp; →西</div>
+          <div>↓</div>
+          <div>北</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Usage & Home Screen Tip -->
+  <div class="install-tip no-print">
+    📌 <b>使用提示：</b><br>
+    • <b>手機離線自動暫存</b>：輸入任何數字或日期都會即時保存在手機中，關閉網頁再打開資料依然保留。<br>
+    • <b>加入主畫面</b>：用手機瀏覽器開啟後點「分享 ⬆️ → 加入主畫面」（iPhone）或「⋮ → 加到主畫面」（Android），即可像 App 一樣點開使用！
+  </div>
+</div>
+
+<div class="toast" id="toast">已複製到剪貼簿</div>
+
+<script>
+  const STORAGE_KEY = 'ks_south_pit_height_v2';
+  const GATES = [18, 16, 14, 12, 10, 8, 6, 4, 2];
+  const REL_POS = ['東側維修平台', '#4爐', '14號平台', '#3爐', '10號平台', '#2爐', '6號平台', '#1爐', '西側維修平台'];
+  let currentShift = '';
+  let currentShiftTime = '';
+
+  // Generate dynamic "貯" / "投" App Icon for iOS & Android Home Screen
+  function generateAppIcon() {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, '#1e3a8a');
+      grad.addColorStop(1, '#2563eb');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 16;
+      ctx.strokeRect(24, 24, 464, 464);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 270px "Microsoft JhengHei", "PingFang TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('投', 256, 268);
+
+      const url = canvas.toDataURL('image/png');
+      document.getElementById('apple-touch-icon').href = url;
+      document.getElementById('favicon').href = url;
+    } catch (e) {}
+  }
+
+  function setShift(name, timeRange) {
+    if (currentShift === name) {
+      currentShift = '';
+      currentShiftTime = '';
+      document.querySelectorAll('.shift-pill').forEach(p => p.classList.remove('active'));
+    } else {
+      currentShift = name;
+      currentShiftTime = timeRange;
+      document.querySelectorAll('.shift-pill').forEach(p => p.classList.remove('active'));
+      const el = document.getElementById('pill-' + name);
+      if (el) el.classList.add('active');
+      showToast(`已選擇 ${name} (${timeRange})`);
+    }
+    saveState();
+  }
+
+  function calculate() {
+    let sum = 0;
+    let count = 0;
+    document.querySelectorAll('.z-input').forEach(inp => {
+      const val = parseFloat(inp.value);
+      if (!isNaN(val)) {
+        sum += val;
+        count++;
+      }
+    });
+
+    const sumEl = document.getElementById('sumDisplay');
+    const countEl = document.getElementById('countDisplay');
+    const avgEl = document.getElementById('avgDisplay');
+
+    if (count === 0) {
+      sumEl.textContent = '';
+      countEl.textContent = '18';
+      avgEl.textContent = '';
+    } else {
+      const avg = sum / count;
+      sumEl.textContent = sum.toFixed(2);
+      countEl.textContent = count;
+      avgEl.textContent = avg.toFixed(2);
+    }
+    saveState();
+  }
+
+  function saveState() {
+    const zValues = {};
+    document.querySelectorAll('.z-input').forEach(inp => {
+      zValues[`${inp.dataset.side}_${inp.dataset.gate}`] = inp.value;
+    });
+
+    const state = {
+      rocYear: document.getElementById('rocYear').value,
+      rocMonth: document.getElementById('rocMonth').value,
+      rocDay: document.getElementById('rocDay').value,
+      operatorName: document.getElementById('operatorName').value,
+      currentShift,
+      currentShiftTime,
+      zValues
+    };
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('saveStatus').textContent = `✓ 已自動暫存 (${hh}:${mm})`;
+    } catch (e) {}
+  }
+
+  function loadState() {
+    const now = new Date();
+    const defYear = String(now.getFullYear() - 1911);
+    const defMonth = String(now.getMonth() + 1);
+    const defDay = String(now.getDate());
+
+    document.getElementById('rocYear').value = defYear;
+    document.getElementById('rocMonth').value = defMonth;
+    document.getElementById('rocDay').value = defDay;
+
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const state = JSON.parse(raw);
+      if (state.rocYear !== undefined) document.getElementById('rocYear').value = state.rocYear;
+      if (state.rocMonth !== undefined) document.getElementById('rocMonth').value = state.rocMonth;
+      if (state.rocDay !== undefined) document.getElementById('rocDay').value = state.rocDay;
+      if (state.operatorName !== undefined) document.getElementById('operatorName').value = state.operatorName;
+      if (state.currentShift) {
+        currentShift = state.currentShift;
+        currentShiftTime = state.currentShiftTime || '';
+        const el = document.getElementById('pill-' + currentShift);
+        if (el) el.classList.add('active');
+      }
+      if (state.zValues) {
+        document.querySelectorAll('.z-input').forEach(inp => {
+          const k = `${inp.dataset.side}_${inp.dataset.gate}`;
+          if (state.zValues[k] !== undefined) inp.value = state.zValues[k];
+        });
+      }
+    } catch (e) {}
+  }
+
+  function clearAllData() {
+    if (!confirm('確定要清空所有南、北側高度數值嗎？')) return;
+    document.querySelectorAll('.z-input').forEach(inp => inp.value = '');
+    calculate();
+    showToast('🗑️ 已清空高度數值');
+  }
+
+  // 1. LINE 匯出
+  function exportLINE() {
+    const y = document.getElementById('rocYear').value || '___';
+    const m = document.getElementById('rocMonth').value || '__';
+    const d = document.getElementById('rocDay').value || '__';
+    const op = document.getElementById('operatorName').value;
+    const sum = document.getElementById('sumDisplay').textContent || '0.00';
+    const cnt = document.getElementById('countDisplay').textContent || '18';
+    const avg = document.getElementById('avgDisplay').textContent || '0.00';
+
+    const sLines = [];
+    const nLines = [];
+    GATES.forEach((g, idx) => {
+      const sv = document.querySelector(`.z-input[data-side="S"][data-gate="${g}"]`).value || '-';
+      const nv = document.querySelector(`.z-input[data-side="N"][data-gate="${g}"]`).value || '-';
+      sLines.push(`${g}號(${REL_POS[idx]}): ${sv}`);
+      nLines.push(`${g}號: ${nv}`);
+    });
+
+    let msg = [];
+    msg.push(`📋 【高雄市南區資源回收廠垃圾貯坑高度紀錄】`);
+    msg.push(`📅 日期：${y} 年 ${m} 月 ${d} 日`);
+    if (currentShift) msg.push(`🕒 班別：${currentShift} (${currentShiftTime})`);
+    if (op) msg.push(`👷 填表人：${op}`);
+    msg.push(`━━━━━━━━━━━━━━`);
+    msg.push(`🔺 【南側高度 (Z)】`);
+    msg.push(sLines.join('\n'));
+    msg.push(`━━━━━━━━━━━━━━`);
+    msg.push(`🔻 【北側高度 (Z)】`);
+    msg.push(nLines.join(' / '));
+    msg.push(`━━━━━━━━━━━━━━`);
+    msg.push(`📊 貯坑平均高度為：`);
+    msg.push(`(${sum}) ÷ ${cnt} = (${avg} m)`);
+
+    const finalText = msg.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(finalText)
+        .then(() => showToast('🟢 已複製交班明細！可直接貼到 LINE 群組'))
+        .catch(() => fallbackCopy(finalText));
+    } else {
+      fallbackCopy(finalText);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('🟢 已複製交班明細！可直接貼到 LINE 群組');
+  }
+
+  // 2. 開啟/下載 PDF (Single-page A4 Landscape print dialog)
+  function exportPDF() {
+    const metaEl = document.getElementById('printMetaText');
+    const op = document.getElementById('operatorName').value;
+    let infoParts = [];
+    if (currentShift) infoParts.push(`班別：${currentShift} (${currentShiftTime})`);
+    if (op) infoParts.push(`填表人：${op}`);
+    if (infoParts.length > 0) {
+      metaEl.textContent = infoParts.join('　　');
+      metaEl.style.display = 'block';
+    } else {
+      metaEl.style.display = 'none';
+    }
+    window.print();
+    setTimeout(() => { metaEl.style.display = 'none'; }, 500);
+  }
+
+  // 3. 匯出 Excel (.xls formatted to match the exact sheet layout)
+  function exportExcel() {
+    const y = document.getElementById('rocYear').value || '   ';
+    const m = document.getElementById('rocMonth').value || '  ';
+    const d = document.getElementById('rocDay').value || '  ';
+    const op = document.getElementById('operatorName').value || '';
+    const sum = document.getElementById('sumDisplay').textContent || '';
+    const cnt = document.getElementById('countDisplay').textContent || '18';
+    const avg = document.getElementById('avgDisplay').textContent || '';
+
+    const sVals = GATES.map(g => document.querySelector(`.z-input[data-side="S"][data-gate="${g}"]`).value || '');
+    const nVals = GATES.map(g => document.querySelector(`.z-input[data-side="N"][data-gate="${g}"]`).value || '');
+
+    const excelHtml = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+    <head><meta charset="UTF-8">
+    <style>
+      table { border-collapse: collapse; font-family: "Microsoft JhengHei", sans-serif; }
+      td, th { border: 1px solid #000000; text-align: center; vertical-align: middle; padding: 6px 8px; }
+      .title { border: none; font-size: 18pt; font-weight: bold; }
+      .meta { border: none; text-align: left; font-size: 12pt; font-weight: bold; }
+      .gray { background-color: #D9D9D9; font-weight: bold; }
+      .lgray { background-color: #F2F2F2; }
+      .furnace { background-color: #E6E6E6; font-weight: bold; }
+      .noborder { border: none; }
+      .bold { font-weight: bold; }
+    </style>
+    </head>
+    <body>
+      <table>
+        <tr><td colspan="10" class="title">高雄市南區資源回收廠垃圾貯坑高度紀錄單</td></tr>
+        <tr>
+          <td colspan="5" class="meta">${y} 年 ${m} 月 ${d} 日</td>
+          <td colspan="5" class="meta" style="text-align:right;">${currentShift ? '班別：' + currentShift + ' ' : ''}${op ? '填表人：' + op : ''}</td>
+        </tr>
+        <tr>
+          <th class="gray">傾卸門</th>
+          ${GATES.map(g => `<th class="gray">${g}號-南</th>`).join('')}
+        </tr>
+        <tr>
+          <td class="lgray bold">相對位</td>
+          ${REL_POS.map(p => `<td class="lgray">${p}</td>`).join('')}
+        </tr>
+        <tr>
+          <td class="gray">高度(Z)</td>
+          ${sVals.map(v => `<td style="mso-number-format:'0\.00';">${v}</td>`).join('')}
+        </tr>
+        <tr>
+          <td class="gray">高度(Z)</td>
+          ${nVals.map(v => `<td style="mso-number-format:'0\.00';">${v}</td>`).join('')}
+        </tr>
+        <tr>
+          <th class="gray">傾卸門</th>
+          ${GATES.map(g => `<th class="gray">${g}號門-北</th>`).join('')}
+        </tr>
+        <tr><td colspan="10" class="noborder"></td></tr>
+        <tr>
+          <td colspan="10" class="noborder bold" style="font-size:14pt;">貯 坑 平 均 高 度 為</td>
+        </tr>
+        <tr>
+          <td class="noborder"></td>
+          <td class="noborder bold" style="text-align:right;">(</td>
+          <td class="noborder bold" style="color:#0000FF; mso-number-format:'0\.00';">${sum}</td>
+          <td class="noborder bold" style="text-align:left;">)</td>
+          <td class="noborder bold">÷</td>
+          <td class="noborder bold">${cnt}</td>
+          <td class="noborder bold">=</td>
+          <td class="noborder bold" style="text-align:right;">(</td>
+          <td class="noborder bold" style="color:#0000FF; mso-number-format:'0\.00';">${avg}</td>
+          <td class="noborder bold" style="text-align:left;">m)</td>
+        </tr>
+        <tr><td colspan="10" class="noborder"></td></tr>
+        <tr>
+          <td rowspan="2" class="gray">平面圖</td>
+          <td class="lgray bold">東側維修平台<br><small>18號門相對位</small></td>
+          <td class="furnace">#4爐<br><small>16號門相對位</small></td>
+          <td class="lgray bold">14平台<br><small>14號門相對位</small></td>
+          <td class="furnace">#3爐<br><small>12號門相對位</small></td>
+          <td class="lgray bold">10平台<br><small>10號門相對位</small></td>
+          <td class="furnace">#2爐<br><small>8號門相對位</small></td>
+          <td class="lgray bold">6平台<br><small>6號門相對位</small></td>
+          <td class="furnace">#1爐<br><small>4號門相對位</small></td>
+          <td class="lgray bold">西側維修平台<br><small>2號門相對位</small></td>
+        </tr>
+        <tr>
+          <td>18</td>
+          <td>17 &nbsp;&nbsp; 16</td>
+          <td>15 &nbsp;&nbsp; 14</td>
+          <td>13 &nbsp;&nbsp; 12</td>
+          <td>11 &nbsp;&nbsp; 10</td>
+          <td>9 &nbsp;&nbsp; 8</td>
+          <td>7 &nbsp;&nbsp; 6</td>
+          <td>5 &nbsp;&nbsp; 4</td>
+          <td>3 &nbsp;&nbsp; 2</td>
+        </tr>
+      </table>
+    </body>
+    </html>`;
+
+    const blob = new Blob([excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `高雄市南區資源回收廠垃圾貯坑高度紀錄單_${y}${m}${d}.xls`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('📗 已下載 Excel 報表檔');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // Offline Service Worker
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    const swCode = `
+      const CACHE = 'ks-pit-cache-v2';
+      self.addEventListener('install', e => {
+        self.skipWaiting();
+        e.waitUntil(caches.open(CACHE).then(c => c.addAll([self.location.href])));
+      });
+      self.addEventListener('fetch', e => {
+        e.respondWith(
+          caches.match(e.request).then(r => r || fetch(e.request).then(nr => {
+            const copy = nr.clone();
+            caches.open(CACHE).then(c => c.put(e.request, copy));
+            return nr;
+          }).catch(() => caches.match(self.location.href)))
+        );
+      });
+    `;
+    try {
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+    } catch (e) {}
+  }
+
+  generateAppIcon();
+  loadState();
+  calculate();
+</script>
+</body>
+</html>
