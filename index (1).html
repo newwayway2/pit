@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="貯坑高度">
+<meta name="theme-color" content="#1e40af">
+<title>高雄市南區資源回收廠垃圾貯坑高度紀錄單</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: #f1f5f9;
+    margin: 0;
+    padding: 10px;
+    color: #111827;
+  }
+  .toolbar {
+    max-width: 1120px;
+    margin: 0 auto 12px auto;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border: 1px solid #e2e8f0;
+  }
+  .toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .toolbar-row:last-child { margin-bottom: 0; }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #f8fafc;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 14px;
+  }
+  .control-group label { font-weight: 700; color: #334155; white-space: nowrap; }
+  .control-group input {
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 16px;
+    background: #fff;
+  }
+  .shift-btn {
+    border: 1px solid #94a3b8;
+    background: #fff;
+    color: #1e293b;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .shift-btn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  .action-btn {
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    touch-action: manipulation;
+  }
+  .btn-line { background: #06c755; }
+  .btn-pdf { background: #dc2626; }
+  .btn-xlsx { background: #15803d; }
+  .btn-clear { background: #64748b; font-size: 13px; padding: 9px 11px; }
+  .status-bar { margin-left: auto; font-size: 12px; color: #059669; font-weight: 700; }
+  .calc-hint {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    width: 100%;
+  }
+  .sheet-wrapper {
+    max-width: 1120px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 18px 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sheet { min-width: 960px; width: 100%; }
+  .title-box {
+    border: 2px solid #000;
+    text-align: center;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    padding: 8px 4px;
+    margin-bottom: 10px;
+  }
+  .date-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+  .date-line span.val {
+    display: inline-block;
+    min-width: 38px;
+    text-align: center;
+    border-bottom: 1px solid #000;
+    padding: 0 4px;
+  }
+  .shift-info-print { font-size: 14px; font-weight: 600; color: #374151; }
+  table.record-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border: 2px solid #000;
+  }
+  table.record-table td {
+    border: 1.5px solid #000;
+    text-align: center;
+    vertical-align: middle;
+    padding: 4px 2px;
+  }
+  .col-label { width: 72px; font-weight: 700; font-size: 14px; background: #f8fafc; }
+  .header-door { font-size: 15px; font-weight: 700; background: #f3f4f6; height: 32px; }
+  .header-pos { font-size: 13px; font-weight: 600; background: #f9fafb; height: 30px; }
+  tr.z-row td {
+    height: 70px;
+    padding: 3px;
+    border: 1.5px solid #000;
+    background: #fff;
+  }
+  .z-cell-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
+  }
+  .raw-input {
+    width: 92%;
+    border: 1px solid #93c5fd;
+    background: #eff6ff;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e3a8a;
+    padding: 3px 1px;
+    outline: none;
+  }
+  .raw-input::placeholder { color: #94a3b8; font-weight: 400; font-size: 11px; }
+  .raw-input:focus { border-color: #1d4ed8; background: #dbeafe; }
+  .z-result {
+    font-size: 19px;
+    font-weight: 800;
+    color: #000;
+    margin-top: 2px;
+    min-height: 24px;
+    line-height: 1.2;
+  }
+  .z-formula-tag { font-size: 10px; color: #64748b; }
+  tr.spacer-row td {
+    height: 14px;
+    border-left: none;
+    border-right: none;
+    border-top: 2px solid #000;
+    border-bottom: 2px solid #000;
+    background: #fff;
+  }
+  .avg-section { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 10px 12px; }
+  .avg-main { flex: 1; text-align: center; }
+  .avg-title { font-size: 26px; font-weight: 700; letter-spacing: 38px; padding-left: 38px; margin-bottom: 10px; }
+  .avg-formula { font-size: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .paren-box { display: inline-flex; align-items: center; justify-content: center; min-width: 180px; font-size: 24px; font-weight: 800; color: #000; }
+  .compass-box { width: 105px; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.3; flex-shrink: 0; }
+  .plan-wrapper { display: flex; align-items: stretch; margin-top: 4px; }
+  .plan-side-title {
+    width: 34px;
+    border: 1.5px solid #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.8;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+  .plan-body { flex: 1; display: flex; flex-direction: column; }
+  .plan-blocks { display: grid; grid-template-columns: repeat(9, 1fr); align-items: end; gap: 0; }
+  .plan-col { display: flex; flex-direction: column; align-items: center; }
+  .block-box {
+    width: 100%;
+    border: 1.5px solid #000;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4px 2px;
+    background: #fff;
+  }
+  .block-furnace { height: 58px; margin-bottom: 22px; }
+  .block-platform { height: 58px; margin-bottom: 0; }
+  .block-title { font-size: 18px; font-weight: 800; line-height: 1.2; }
+  .block-sub { font-size: 12px; font-weight: 600; margin-top: 2px; }
+  .plan-ticks {
+    display: grid;
+    grid-template-columns: repeat(17, 1fr);
+    border-top: 1px solid #9ca3af;
+    margin-top: 6px;
+    padding-top: 3px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+  }
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    z-index: 9998;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-card { background: #fff; border-radius: 12px; width: 100%; max-width: 460px; padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+  .modal-card h3 { margin: 0 0 8px 0; font-size: 17px; }
+  .modal-card textarea { width: 100%; height: 220px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-size: 14px; line-height: 1.5; margin-bottom: 10px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(17, 24, 39, 0.92);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+  @page { size: A4 landscape; margin: 8mm; }
+  @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; padding: 0; }
+    .toolbar, .toast, .z-formula-tag, .modal-bg { display: none !important; }
+    .sheet-wrapper { box-shadow: none; padding: 0; max-width: 100%; overflow: visible; }
+    .sheet { min-width: 100%; }
+    table.record-table { border: 2px solid #000 !important; border-collapse: collapse !important; }
+    table.record-table td, tr.z-row td {
+      border: 1.5px solid #000 !important;
+      height: 64px !important;
+    }
+    tr.spacer-row td {
+      height: 12px !important;
+      border-left: none !important;
+      border-right: none !important;
+      border-top: 2px solid #000 !important;
+      border-bottom: 2px solid #000 !important;
+    }
+    .raw-input { display: none !important; }
+    .z-result { font-size: 21px; margin-top: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="toolbar-row">
+    <div class="control-group">
+      <label for="recDate">日期</label>
+      <input type="date" id="recDate">
+    </div>
+    <div class="control-group">
+      <label>班別</label>
+      <button type="button" class="shift-btn" data-shift="早班" data-time="08:00-16:00" onclick="selectShift(this)">早班</button>
+      <button type="button" class="shift-btn" data-shift="中班" data-time="16:00-24:00" onclick="selectShift(this)">中班</button>
+      <button type="button" class="shift-btn" data-shift="夜班" data-time="00:00-08:00" onclick="selectShift(this)">夜班</button>
+      <input type="text" id="shiftTime" placeholder="班別時段" style="width:118px;">
+    </div>
+    <div class="control-group">
+      <label for="filler">填表人</label>
+      <input type="text" id="filler" placeholder="輸入姓名" style="width:110px;">
+    </div>
+    <div class="status-bar" id="saveStatus">✓ 已自動暫存於本機</div>
+  </div>
+  <div class="toolbar-row">
+    <button type="button" class="action-btn btn-line" onclick="exportLine()">🟢 LINE 匯出</button>
+    <button type="button" class="action-btn btn-pdf" onclick="exportPdf()">🔴 開啟 / 下載 PDF</button>
+    <button type="button" class="action-btn btn-xlsx" onclick="exportExcel()">📗 匯出 Excel (.xlsx)</button>
+    <button type="button" class="action-btn btn-clear" onclick="clearAll()">🗑️ 清空重填</button>
+  </div>
+  <div class="calc-hint">
+    💡 <strong>自動換算說明：</strong>在藍色框填入每日扣除值（例如 <code>10.21</code>），系統自動計算 <strong>高度(Z) = 43 − 每日數字</strong>（= <code>32.79</code>），並將 18 格加總後<strong>固定除以 18</strong>。所有按鈕均採本機內建引擎，<strong>離線、手機、電腦皆可直接點擊操作</strong>。
+  </div>
+</div>
+
+<div class="sheet-wrapper">
+  <div class="sheet" id="reportSheet">
+    <div class="title-box">高雄市南區資源回收廠垃圾貯坑高度紀錄單</div>
+    <div class="date-line">
+      <div>
+        <span class="val" id="rocYear">115</span> 年
+        <span class="val" id="rocMonth"></span> 月
+        <span class="val" id="rocDay"></span> 日
+      </div>
+      <div class="shift-info-print" id="printMeta"></div>
+    </div>
+    <table class="record-table">
+      <tbody>
+        <tr>
+          <td class="col-label">傾卸門</td>
+          <td class="header-door">18號-南</td>
+          <td class="header-door">16號-南</td>
+          <td class="header-door">14號-南</td>
+          <td class="header-door">12號-南</td>
+          <td class="header-door">10號-南</td>
+          <td class="header-door">8號-南</td>
+          <td class="header-door">6號-南</td>
+          <td class="header-door">4號-南</td>
+          <td class="header-door">2號-南</td>
+        </tr>
+        <tr>
+          <td class="col-label">相對位</td>
+          <td class="header-pos">東側維修平台</td>
+          <td class="header-pos">#4爐</td>
+          <td class="header-pos">14號平台</td>
+          <td class="header-pos">#3爐</td>
+          <td class="header-pos">10號平台</td>
+          <td class="header-pos">#2爐</td>
+          <td class="header-pos">6號平台</td>
+          <td class="header-pos">#1爐</td>
+          <td class="header-pos">西側維修平台</td>
+        </tr>
+        <tr class="z-row" id="southRow"><td class="col-label">高度(Z)</td></tr>
+        <tr class="spacer-row"><td colspan="10"></td></tr>
+        <tr class="z-row" id="northRow"><td class="col-label">高度(Z)</td></tr>
+        <tr>
+          <td class="col-label">傾卸門</td>
+          <td class="header-door">18號門-北</td>
+          <td class="header-door">16號門-北</td>
+          <td class="header-door">14號門-北</td>
+          <td class="header-door">12號門-北</td>
+          <td class="header-door">10號門-北</td>
+          <td class="header-door">8號門-北</td>
+          <td class="header-door">6號門-北</td>
+          <td class="header-door">4號門-北</td>
+          <td class="header-door">2號門-北</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="avg-section">
+      <div style="width:105px;"></div>
+      <div class="avg-main">
+        <div class="avg-title">貯坑平均高度為</div>
+        <div class="avg-formula">
+          <span>(</span>
+          <span class="paren-box" id="sumDisplay"></span>
+          <span>)</span>
+          <span>÷</span>
+          <span>18</span>
+          <span>=</span>
+          <span>(</span>
+          <span class="paren-box" id="avgDisplay">m</span>
+          <span>)</span>
+        </div>
+      </div>
+      <div class="compass-box">
+        <div>南</div><div>↑</div><div>東← &nbsp; →西</div><div>↓</div><div>北</div>
+      </div>
+    </div>
+    <div class="plan-wrapper">
+      <div class="plan-side-title"><span>平</span><span>面</span><span>圖</span></div>
+      <div class="plan-body">
+        <div class="plan-blocks">
+          <div class="plan-col"><div class="block-box block-platform"><div class="block-title" style="font-size:15px;">東側維修平台</div><div class="block-sub">18號門相對位</div></div></div>
+          <div class="plan-col"><div class="block-box block-furnace"><div class="block-title">#4爐</div><div class="block-sub">16號門相對位</div></div></div>
+          <div class="plan-col"><div class="block-box block-platform"><div class="block-title">14平台</div><div class="block-sub">14號門相對位</div></div></div>
+          <div class="plan-col"><div class="block-box block-furnace"><div class="block-title">#3爐</div><div class="block-sub">12號門相對位</div></div></div>
+          <div class="plan-col"><div class="block-box block-platform"><div class="block-title">10平台</div><div class="block-sub">10號門相對位</div></div></div>
+          <div class="plan-col"><div class="block-box block-furnace"><div class="block-title">#2爐</div><div class="block-sub">8號門相對位</div></div></div>
+          <div class="plan-col"><div class="block-box block-platform"><div class="block-title">6平台</div><div class="block-sub">6號門相對位</div></div></div>
+          <div class="plan-col"><div class="block-box block-furnace"><div class="block-title">#1爐</div><div class="block-sub">4號門相對位</div></div></div>
+          <div class="plan-col"><div class="block-box block-platform"><div class="block-title" style="font-size:15px;">西側維修平台</div><div class="block-sub">2號門相對位</div></div></div>
+        </div>
+        <div class="plan-ticks">
+          <span>18</span><span>17</span><span>16</span><span>15</span><span>14</span>
+          <span>13</span><span>12</span><span>11</span><span>10</span><span>9</span>
+          <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span>
+          <span>3</span><span>2</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="lineModal">
+  <div class="modal-card">
+    <h3>🟢 LINE 交班明細（請全選複製）</h3>
+    <textarea id="lineTextPreview" readonly></textarea>
+    <div class="modal-actions">
+      <button type="button" class="action-btn btn-line" onclick="copyFromModal()">一鍵全選複製</button>
+      <button type="button" class="action-btn btn-clear" onclick="document.getElementById('lineModal').classList.remove('open')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DOORS = [18, 16, 14, 12, 10, 8, 6, 4, 2];
+const POSITIONS = ['東側維修平台','#4爐','14號平台','#3爐','10號平台','#2爐','6號平台','#1爐','西側維修平台'];
+const STORAGE_KEY = 'kh_south_pit_z43_v1';
+
+(function generateAppIcon() {
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 180;
+    canvas.height = 180;
+    const ctx = canvas.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 180, 180);
+    grad.addColorStop(0, '#1e40af');
+    grad.addColorStop(1, '#2563eb');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 180, 180);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 104px "Microsoft JhengHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('貯', 90, 96);
+    const link = document.createElement('link');
+    link.rel = 'apple-touch-icon';
+    link.href = canvas.toDataURL('image/png');
+    document.head.appendChild(link);
+  } catch (e) {}
+})();
+
+const LocalXlsx = (function () {
+  const T = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    T[i] = c >>> 0;
+  }
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = T[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function colName(idx) {
+    let s = '', n = idx + 1;
+    while (n > 0) {
+      const m = (n - 1) % 26;
+      s = String.fromCharCode(65 + m) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+  function makeZip(files) {
+    const enc = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+    for (const f of files) {
+      const nb = enc.encode(f.name);
+      const data = enc.encode(f.content);
+      const crc = crc32(data);
+      const lh = new Uint8Array(30 + nb.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nb.length, true);
+      lh.set(nb, 30);
+      localParts.push(lh, data);
+
+      const ch = new Uint8Array(46 + nb.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nb.length, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nb, 46);
+      centralParts.push(ch);
+      offset += lh.length + data.length;
+    }
+    const cSize = centralParts.reduce((a, b) => a + b.length, 0);
+    const eo = new Uint8Array(22);
+    const ev = new DataView(eo.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cSize, true);
+    ev.setUint32(16, offset, true);
+    return new Blob([...localParts, ...centralParts, eo], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+  }
+
+  const contentTypesXml =
+    '<?xml version="1.0" encoding="UTF-8"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+    '</Types>';
+
+  const relsXml =
+    '<?xml version="1.0" encoding="UTF-8"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+    '</Relationships>';
+
+  const workbookXml =
+    '<?xml version="1.0" encoding="UTF-8"?>' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<sheets><sheet name="貯坑高度紀錄單" sheetId="1" r:id="rId1"/></sheets>' +
+    '</workbook>';
+
+  const wbRelsXml =
+    '<?xml version="1.0" encoding="UTF-8"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    '</Relationships>';
+
+  const stylesXml =
+    '<?xml version="1.0" encoding="UTF-8"?>' +
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<fonts count="4">' +
+    '<font><sz val="11"/><name val="Microsoft JhengHei"/></font>' +
+    '<font><b/><sz val="20"/><name val="Microsoft JhengHei"/></font>' +
+    '<font><b/><sz val="13"/><name val="Microsoft JhengHei"/></font>' +
+    '<font><b/><sz val="16"/><name val="Microsoft JhengHei"/></font>' +
+    '</fonts>' +
+    '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+    '<borders count="3">' +
+    '<border><left/><right/><top/><bottom/><diagonal/></border>' +
+    '<border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border>' +
+    '<border><left style="medium"><color auto="1"/></left><right style="medium"><color auto="1"/></right><top style="medium"><color auto="1"/></top><bottom style="medium"><color auto="1"/></bottom><diagonal/></border>' +
+    '</borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="6">' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="1" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>' +
+    '</cellXfs>' +
+    '</styleSheet>';
+
+  return {
+    buildWorkbook(grid, merges, colWidths, rowHeights) {
+      const colsXml = '<cols>' + colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>';
+      const rowsXml = grid.map((row, r) => {
+        const ht = rowHeights[r] ? ` ht="${rowHeights[r]}" customHeight="1"` : '';
+        const cells = row.map((cell, c) => {
+          if (cell == null) return '';
+          const ref = `${colName(c)}${r + 1}`;
+          const s = cell.s != null ? ` s="${cell.s}"` : '';
+          if (cell.f) {
+            const vTag = (cell.v !== '' && cell.v != null) ? `<v>${esc(cell.v)}</v>` : '';
+            const tAttr = (typeof cell.v === 'string') ? ' t="str"' : '';
+            return `<c r="${ref}"${s}${tAttr}><f>${esc(cell.f)}</f>${vTag}</c>`;
+          }
+          if (typeof cell.v === 'number') return `<c r="${ref}"${s}><v>${cell.v}</v></c>`;
+          if (cell.v === '') return `<c r="${ref}"${s}/>`;
+          return `<c r="${ref}"${s} t="inlineStr"><is><t>${esc(cell.v)}</t></is></c>`;
+        }).join('');
+        return `<row r="${r + 1}"${ht}>${cells}</row>`;
+      }).join('');
+      const mergeXml = `<mergeCells count="${merges.length}">` + merges.map(m => `<mergeCell ref="${m}"/>`).join('') + '</mergeCells>';
+      const sheetXml =
+        '<?xml version="1.0" encoding="UTF-8"?>' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<sheetViews><sheetView workbookViewId="0"/></sheetViews>' +
+        colsXml +
+        `<sheetData>${rowsXml}</sheetData>` +
+        mergeXml +
+        '<pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="1"/>' +
+        '</worksheet>';
+
+      return makeZip([
+        { name: '[Content_Types].xml', content: contentTypesXml },
+        { name: '_rels/.rels', content: relsXml },
+        { name: 'xl/workbook.xml', content: workbookXml },
+        { name: 'xl/_rels/workbook.xml.rels', content: wbRelsXml },
+        { name: 'xl/styles.xml', content: stylesXml },
+        { name: 'xl/worksheets/sheet1.xml', content: sheetXml }
+      ]);
+    }
+  };
+})();
+
+function buildGrid() {
+  const southRow = document.getElementById('southRow');
+  const northRow = document.getElementById('northRow');
+  DOORS.forEach((door, idx) => {
+    southRow.appendChild(createCell('S', idx, door));
+    northRow.appendChild(createCell('N', idx, door));
+  });
+}
+
+function createCell(side, idx, door) {
+  const td = document.createElement('td');
+  const id = `${side}_${idx}`;
+  td.innerHTML =
+    '<div class="z-cell-wrap">' +
+    `<input type="number" step="0.01" inputmode="decimal" class="raw-input" id="in_${id}" placeholder="43 - ?" aria-label="${door}號-${side === 'S' ? '南' : '北'}" oninput="onDataChange()">` +
+    `<div class="z-result" id="res_${id}"></div>` +
+    `<div class="z-formula-tag" id="tag_${id}"></div>` +
+    '</div>';
+  return td;
+}
+
+function fmtNum(n) {
+  return Number.isInteger(n) ? String(n) : parseFloat(n.toFixed(2)).toString();
+}
+
+function selectShift(btn) {
+  document.querySelectorAll('.shift-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('shiftTime').value = btn.dataset.time;
+  onDataChange();
+}
+
+function updateDateDisplay() {
+  const val = document.getElementById('recDate').value;
+  if (!val) {
+    document.getElementById('rocYear').textContent = '';
+    document.getElementById('rocMonth').textContent = '';
+    document.getElementById('rocDay').textContent = '';
+    return;
+  }
+  const [y, m, d] = val.split('-').map(Number);
+  document.getElementById('rocYear').textContent = y - 1911;
+  document.getElementById('rocMonth').textContent = m;
+  document.getElementById('rocDay').textContent = d;
+}
+
+function calculateAll() {
+  let sumZ = 0;
+  let hasAny = false;
+  ['S', 'N'].forEach(side => {
+    DOORS.forEach((_, idx) => {
+      const id = `${side}_${idx}`;
+      const rawStr = document.getElementById(`in_${id}`).value.trim();
+      const resEl = document.getElementById(`res_${id}`);
+      const tagEl = document.getElementById(`tag_${id}`);
+      if (rawStr !== '' && !isNaN(Number(rawStr))) {
+        const rawVal = parseFloat(rawStr);
+        const zVal = Math.round((43 - rawVal) * 100) / 100;
+        resEl.textContent = fmtNum(zVal);
+        tagEl.textContent = `43-${fmtNum(rawVal)}`;
+        sumZ += zVal;
+        hasAny = true;
+      } else {
+        resEl.textContent = '';
+        tagEl.textContent = '';
+      }
+    });
+  });
+  sumZ = Math.round(sumZ * 100) / 100;
+  const sumDisplay = document.getElementById('sumDisplay');
+  const avgDisplay = document.getElementById('avgDisplay');
+  if (hasAny) {
+    const avgZ = Math.round((sumZ / 18) * 100) / 100;
+    sumDisplay.textContent = fmtNum(sumZ);
+    avgDisplay.textContent = `${avgZ.toFixed(2)} m`;
+  } else {
+    sumDisplay.textContent = '';
+    avgDisplay.textContent = 'm';
+  }
+  const activeShift = document.querySelector('.shift-btn.active');
+  const shiftName = activeShift ? activeShift.dataset.shift : '';
+  const shiftTime = document.getElementById('shiftTime').value.trim();
+  const filler = document.getElementById('filler').value.trim();
+  const metaParts = [];
+  if (shiftName || shiftTime) metaParts.push(`班別：${shiftName} ${shiftTime}`.trim());
+  if (filler) metaParts.push(`填表人：${filler}`);
+  document.getElementById('printMeta').textContent = metaParts.join('　|　');
+}
+
+function saveState() {
+  try {
+    const activeShift = document.querySelector('.shift-btn.active');
+    const data = {
+      recDate: document.getElementById('recDate').value,
+      shift: activeShift ? activeShift.dataset.shift : '',
+      shiftTime: document.getElementById('shiftTime').value,
+      filler: document.getElementById('filler').value,
+      inputs: {}
+    };
+    ['S', 'N'].forEach(side => DOORS.forEach((_, idx) => {
+      const id = `${side}_${idx}`;
+      data.inputs[id] = document.getElementById(`in_${id}`).value;
+    }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('saveStatus').textContent = `✓ 已自動暫存 (${hh}:${mm}:${ss})`;
+  } catch (e) {}
+}
+
+function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  if (!raw) {
+    const today = new Date();
+    document.getElementById('recDate').value =
+      `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    updateDateDisplay();
+    calculateAll();
+    return;
+  }
+  try {
+    const data = JSON.parse(raw);
+    if (data.recDate) document.getElementById('recDate').value = data.recDate;
+    if (data.shift) {
+      const btn = document.querySelector(`.shift-btn[data-shift="${data.shift}"]`);
+      if (btn) btn.classList.add('active');
+    }
+    if (data.shiftTime) document.getElementById('shiftTime').value = data.shiftTime;
+    if (data.filler) document.getElementById('filler').value = data.filler;
+    if (data.inputs) {
+      Object.keys(data.inputs).forEach(id => {
+        const el = document.getElementById(`in_${id}`);
+        if (el) el.value = data.inputs[id];
+      });
+    }
+  } catch (e) {}
+  updateDateDisplay();
+  calculateAll();
+}
+
+function onDataChange() {
+  updateDateDisplay();
+  calculateAll();
+  saveState();
+}
+
+document.getElementById('recDate').addEventListener('change', onDataChange);
+document.getElementById('shiftTime').addEventListener('input', onDataChange);
+document.getElementById('filler').addEventListener('input', onDataChange);
+
+function clearAll() {
+  if (!confirm('確定要清空所有填寫數值並重填嗎？')) return;
+  ['S', 'N'].forEach(side => DOORS.forEach((_, idx) => {
+    document.getElementById(`in_${side}_${idx}`).value = '';
+  }));
+  calculateAll();
+  saveState();
+  showToast('已清空所有高度數值');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function buildLineText() {
+  const y = document.getElementById('rocYear').textContent || '___';
+  const m = document.getElementById('rocMonth').textContent || '__';
+  const d = document.getElementById('rocDay').textContent || '__';
+  const activeShift = document.querySelector('.shift-btn.active');
+  const shiftName = activeShift ? activeShift.dataset.shift : '未選班別';
+  const shiftTime = document.getElementById('shiftTime').value.trim();
+  const filler = document.getElementById('filler').value.trim() || '未填寫';
+  const sLines = [];
+  const nLines = [];
+  DOORS.forEach((door, idx) => {
+    const sRaw = document.getElementById(`in_S_${idx}`).value.trim();
+    const sRes = document.getElementById(`res_S_${idx}`).textContent;
+    sLines.push(`${door}號-南：${sRes ? `${sRes}m (43-${sRaw})` : '未填'}`);
+    const nRaw = document.getElementById(`in_N_${idx}`).value.trim();
+    const nRes = document.getElementById(`res_N_${idx}`).textContent;
+    nLines.push(`${door}號-北：${nRes ? `${nRes}m (43-${nRaw})` : '未填'}`);
+  });
+  const sumText = document.getElementById('sumDisplay').textContent || '0';
+  const avgText = document.getElementById('avgDisplay').textContent || '0.00 m';
+  return [
+    '📋 高雄市南區資源回收廠垃圾貯坑高度紀錄單',
+    `📅 日期：${y}年${m}月${d}日`,
+    `⏰ 班別：${shiftName}${shiftTime ? ` (${shiftTime})` : ''}`,
+    `👤 填表人：${filler}`,
+    '──────────────',
+    '【南側高度(Z) = 43 - 量測值】',
+    ...sLines,
+    '──────────────',
+    '【北側高度(Z) = 43 - 量測值】',
+    ...nLines,
+    '──────────────',
+    '📊 貯坑平均高度：',
+    `(${sumText}) ÷ 18 = ${avgText}`
+  ].join('\n');
+}
+
+function exportLine() {
+  const text = buildLineText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('✅ 已複製交班明細！可直接貼上 LINE');
+    }).catch(() => openLineModal(text));
+  } else {
+    openLineModal(text);
+  }
+}
+
+function openLineModal(text) {
+  const ta = document.getElementById('lineTextPreview');
+  ta.value = text;
+  document.getElementById('lineModal').classList.add('open');
+  setTimeout(() => { ta.focus(); ta.select(); }, 80);
+}
+
+function copyFromModal() {
+  const ta = document.getElementById('lineTextPreview');
+  ta.select();
+  ta.setSelectionRange(0, 99999);
+  try {
+    document.execCommand('copy');
+    showToast('✅ 已複製交班明細！可直接貼上 LINE');
+    document.getElementById('lineModal').classList.remove('open');
+  } catch (e) {
+    showToast('請長按文字框點選「複製」');
+  }
+}
+
+function exportPdf() {
+  showToast('正在開啟列印 / 另存 PDF 畫面...');
+  setTimeout(() => {
+    try {
+      window.print();
+    } catch (e) {
+      alert('請點選瀏覽器選單中的「列印」或「分享 → 列印」即可另存單頁 PDF。');
+    }
+  }, 120);
+}
+
+async function exportExcel() {
+  const y = document.getElementById('rocYear').textContent || '   ';
+  const m = document.getElementById('rocMonth').textContent || '  ';
+  const d = document.getElementById('rocDay').textContent || '  ';
+  const activeShift = document.querySelector('.shift-btn.active');
+  const shiftName = activeShift ? activeShift.dataset.shift : '';
+  const shiftTime = document.getElementById('shiftTime').value.trim();
+  const filler = document.getElementById('filler').value.trim();
+
+  const grid = Array.from({ length: 17 }, () => Array(19).fill(null));
+  const setCell = (r, c, v, s = 0, f = null) => {
+    grid[r][c] = f ? { v, s, f } : { v, s };
+  };
+
+  for (let c = 0; c <= 18; c++) {
+    setCell(0, c, c === 0 ? '高雄市南區資源回收廠垃圾貯坑高度紀錄單' : '', 1);
+  }
+  setCell(1, 0, `${y} 年 ${m} 月 ${d} 日`, 5);
+  setCell(1, 11, shiftName ? `班別：${shiftName} ${shiftTime}` : '', 5);
+  setCell(1, 16, filler ? `填表人：${filler}` : '', 5);
+
+  setCell(2, 0, '傾卸門', 2);
+  setCell(3, 0, '相對位', 2);
+  setCell(4, 0, '高度(Z)', 3);
+  setCell(6, 0, '高度(Z)', 3);
+  setCell(7, 0, '傾卸門', 2);
+
+  let sumZ = 0;
+  let hasAny = false;
+  DOORS.forEach((door, i) => {
+    const c1 = 1 + i * 2;
+    const c2 = c1 + 1;
+    setCell(2, c1, `${door}號-南`, 2);
+    setCell(2, c2, '', 2);
+    setCell(3, c1, POSITIONS[i], 2);
+    setCell(3, c2, '', 2);
+
+    const sRaw = document.getElementById(`in_S_${i}`).value.trim();
+    if (sRaw !== '' && !isNaN(Number(sRaw))) {
+      const z = Math.round((43 - parseFloat(sRaw)) * 100) / 100;
+      setCell(4, c1, z, 3, `43-${parseFloat(sRaw)}`);
+      sumZ += z;
+      hasAny = true;
+    } else {
+      setCell(4, c1, '', 3);
+    }
+    setCell(4, c2, '', 3);
+
+    const nRaw = document.getElementById(`in_N_${i}`).value.trim();
+    if (nRaw !== '' && !isNaN(Number(nRaw))) {
+      const z = Math.round((43 - parseFloat(nRaw)) * 100) / 100;
+      setCell(6, c1, z, 3, `43-${parseFloat(nRaw)}`);
+      sumZ += z;
+      hasAny = true;
+    } else {
+      setCell(6, c1, '', 3);
+    }
+    setCell(6, c2, '', 3);
+
+    setCell(7, c1, `${door}號門-北`, 2);
+    setCell(7, c2, '', 2);
+  });
+
+  sumZ = Math.round(sumZ * 100) / 100;
+  const avgZ = Math.round((sumZ / 18) * 100) / 100;
+  setCell(9, 1, '貯     坑     平     均     高     度     為', 4);
+  setCell(9, 17, '南 ↑', 0);
+  setCell(10, 1, '(', 4);
+  setCell(10, 2, hasAny ? sumZ : '', 4, 'IF(COUNT(B5:R5,B7:R7)=0,"",SUM(B5:R5,B7:R7))');
+  setCell(10, 6, ')', 4);
+  setCell(10, 7, '÷', 4);
+  setCell(10, 8, 18, 4);
+  setCell(10, 10, '=', 4);
+  setCell(10, 11, '(', 4);
+  setCell(10, 12, hasAny ? avgZ : '', 4, 'IF(COUNT(B5:R5,B7:R7)=0,"",ROUND(SUM(B5:R5,B7:R7)/18,2))');
+  setCell(10, 15, 'm )', 4);
+  setCell(10, 17, '東← →西', 0);
+  setCell(11, 17, '↓ 北', 0);
+
+  for (let r = 13; r <= 15; r++) {
+    setCell(r, 0, r === 13 ? '平\n面\n圖' : '', 2);
+  }
+  DOORS.forEach((door, i) => {
+    const c1 = 1 + i * 2;
+    const c2 = c1 + 1;
+    const label = `${POSITIONS[i]}\n${door}號門相對位`;
+    if (i % 2 === 1) {
+      setCell(13, c1, label, 2);
+      setCell(13, c2, '', 2);
+      setCell(14, c1, '', 2);
+      setCell(14, c2, '', 2);
+    } else {
+      setCell(14, c1, label, 2);
+      setCell(14, c2, '', 2);
+      setCell(15, c1, '', 2);
+      setCell(15, c2, '', 2);
+    }
+  });
+  for (let k = 0; k < 17; k++) setCell(16, 1 + k, 18 - k, 0);
+
+  const merges = [
+    'A1:S1', 'A2:G2', 'L2:P2', 'Q2:S2',
+    'B10:Q10', 'R10:S10',
+    'C11:F11', 'I11:J11', 'M11:O11', 'R11:S11', 'R12:S12',
+    'A14:A16'
+  ];
+  const colLetter = (i) => String.fromCharCode(65 + i);
+  for (let i = 0; i < 9; i++) {
+    const c1 = colLetter(1 + i * 2);
+    const c2 = colLetter(2 + i * 2);
+    merges.push(`${c1}3:${c2}3`, `${c1}4:${c2}4`, `${c1}5:${c2}5`, `${c1}7:${c2}7`, `${c1}8:${c2}8`);
+    if (i % 2 === 1) merges.push(`${c1}14:${c2}15`);
+    else merges.push(`${c1}15:${c2}16`);
+  }
+
+  const colWidths = [9, ...Array(18).fill(6.5)];
+  const rowHeights = [34, 22, 24, 22, 34, 10, 34, 24, 10, 28, 28, 20, 8, 26, 26, 26, 20];
+  const blob = LocalXlsx.buildWorkbook(grid, merges, colWidths, rowHeights);
+  const dateStr = document.getElementById('recDate').value || '空白範本';
+  const fileName = `高雄市南區資源回收廠垃圾貯坑高度紀錄單_${dateStr}.xlsx`;
+
+  try {
+    const file = new File([blob], fileName, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: fileName });
+      showToast('📗 已開啟檔案分享 / 儲存選單');
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2500);
+  showToast('📗 已下載標準 .xlsx 檔案');
+}
+
+buildGrid();
+loadState();
+</script>
+</body>
+</html>
