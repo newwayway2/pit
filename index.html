@@ -942,17 +942,20 @@ async function exportExcel() {
   const shiftTime = document.getElementById('shiftTime').value.trim();
   const filler = document.getElementById('filler').value.trim();
 
-  const grid = Array.from({ length: 17 }, () => Array(19).fill(null));
+  // 使用 37 欄（A 欄為左側標題，B~AK 共 36 個半格欄 = 9 組 × 4 欄），
+  // 讓底部 18, 17, 16, ..., 2 共 17 個數字各自佔用 2 個半格欄且完全不重疊：
+  // 偶數門 18,16,...,2 正對上方每個方塊中央；奇數門 17,15,...,3 正對相鄰兩方塊交界線。
+  const grid = Array.from({ length: 17 }, () => Array(37).fill(null));
   const setCell = (r, c, v, s = 0, f = null) => {
     grid[r][c] = f ? { v, s, f } : { v, s };
   };
 
-  for (let c = 0; c <= 18; c++) {
+  for (let c = 0; c <= 36; c++) {
     setCell(0, c, c === 0 ? '高雄市南區資源回收廠垃圾貯坑高度紀錄單' : '', 1);
   }
   setCell(1, 0, `${y} 年 ${m} 月 ${d} 日`, 5);
-  setCell(1, 11, shiftName ? `班別：${shiftName} ${shiftTime}` : '', 5);
-  setCell(1, 16, filler ? `填表人：${filler}` : '', 5);
+  setCell(1, 21, shiftName ? `班別：${shiftName} ${shiftTime}` : '', 5);
+  setCell(1, 31, filler ? `填表人：${filler}` : '', 5);
 
   setCell(2, 0, '傾卸門', 2);
   setCell(3, 0, '相對位', 2);
@@ -963,98 +966,100 @@ async function exportExcel() {
   let sumZ = 0;
   let hasAny = false;
   DOORS.forEach((door, i) => {
-    const c1 = 1 + i * 2;
-    const c2 = c1 + 1;
-    setCell(2, c1, `${door}號-南`, 2);
-    setCell(2, c2, '', 2);
-    setCell(3, c1, POSITIONS[i], 2);
-    setCell(3, c2, '', 2);
+    const startCol = 1 + i * 4;
+    for (let k = 0; k < 4; k++) {
+      setCell(2, startCol + k, k === 0 ? `${door}號-南` : '', 2);
+      setCell(3, startCol + k, k === 0 ? POSITIONS[i] : '', 2);
+      setCell(4, startCol + k, '', 3);
+      setCell(6, startCol + k, '', 3);
+      setCell(7, startCol + k, k === 0 ? `${door}號門-北` : '', 2);
+    }
 
     const sRaw = document.getElementById(`in_S_${i}`).value.trim();
     if (sRaw !== '' && !isNaN(Number(sRaw))) {
       const z = Math.round((43 - parseFloat(sRaw)) * 100) / 100;
-      setCell(4, c1, z, 3, `43-${parseFloat(sRaw)}`);
+      setCell(4, startCol, z, 3, `43-${parseFloat(sRaw)}`);
       sumZ += z;
       hasAny = true;
-    } else {
-      setCell(4, c1, '', 3);
     }
-    setCell(4, c2, '', 3);
 
     const nRaw = document.getElementById(`in_N_${i}`).value.trim();
     if (nRaw !== '' && !isNaN(Number(nRaw))) {
       const z = Math.round((43 - parseFloat(nRaw)) * 100) / 100;
-      setCell(6, c1, z, 3, `43-${parseFloat(nRaw)}`);
+      setCell(6, startCol, z, 3, `43-${parseFloat(nRaw)}`);
       sumZ += z;
       hasAny = true;
-    } else {
-      setCell(6, c1, '', 3);
     }
-    setCell(6, c2, '', 3);
-
-    setCell(7, c1, `${door}號門-北`, 2);
-    setCell(7, c2, '', 2);
   });
 
   sumZ = Math.round(sumZ * 100) / 100;
   const avgZ = Math.round((sumZ / 18) * 100) / 100;
   setCell(9, 1, '貯     坑     平     均     高     度     為', 4);
-  setCell(9, 17, '南 ↑', 0);
+  setCell(9, 33, '南 ↑', 0);
   setCell(10, 1, '(', 4);
-  setCell(10, 2, hasAny ? sumZ : '', 4, 'IF(COUNT(B5:R5,B7:R7)=0,"",SUM(B5:R5,B7:R7))');
-  setCell(10, 6, ')', 4);
-  setCell(10, 7, '÷', 4);
-  setCell(10, 8, 18, 4);
-  setCell(10, 10, '=', 4);
-  setCell(10, 11, '(', 4);
-  setCell(10, 12, hasAny ? avgZ : '', 4, 'IF(COUNT(B5:R5,B7:R7)=0,"",ROUND(SUM(B5:R5,B7:R7)/18,2))');
-  setCell(10, 15, 'm )', 4);
-  setCell(10, 17, '東← →西', 0);
-  setCell(11, 17, '↓ 北', 0);
+  setCell(10, 3, hasAny ? sumZ : '', 4, 'IF(COUNT(B5:AK5,B7:AK7)=0,"",SUM(B5:AK5,B7:AK7))');
+  setCell(10, 11, ')', 4);
+  setCell(10, 13, '÷', 4);
+  setCell(10, 15, 18, 4);
+  setCell(10, 19, '=', 4);
+  setCell(10, 21, '(', 4);
+  setCell(10, 23, hasAny ? avgZ : '', 4, 'IF(COUNT(B5:AK5,B7:AK7)=0,"",ROUND(SUM(B5:AK5,B7:AK7)/18,2))');
+  setCell(10, 29, 'm )', 4);
+  setCell(10, 33, '東← →西', 0);
+  setCell(11, 33, '↓ 北', 0);
 
   for (let r = 13; r <= 15; r++) {
     setCell(r, 0, r === 13 ? '平\n面\n圖' : '', 2);
   }
   DOORS.forEach((door, i) => {
-    const c1 = 1 + i * 2;
-    const c2 = c1 + 1;
+    const startCol = 1 + i * 4;
     const label = `${POSITIONS[i]}\n${door}號門相對位`;
     if (i % 2 === 1) {
-      setCell(13, c1, label, 2);
-      setCell(13, c2, '', 2);
-      setCell(14, c1, '', 2);
-      setCell(14, c2, '', 2);
+      for (let k = 0; k < 4; k++) {
+        setCell(13, startCol + k, k === 0 ? label : '', 2);
+        setCell(14, startCol + k, '', 2);
+      }
     } else {
-      setCell(14, c1, label, 2);
-      setCell(14, c2, '', 2);
-      setCell(15, c1, '', 2);
-      setCell(15, c2, '', 2);
+      for (let k = 0; k < 4; k++) {
+        setCell(14, startCol + k, k === 0 ? label : '', 2);
+        setCell(15, startCol + k, '', 2);
+      }
     }
   });
 
+  const colLetter = (idx) => {
+    let s = '', n = idx + 1;
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      s = String.fromCharCode(65 + rem) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  };
+
   const merges = [
-    'A1:S1', 'A2:G2', 'L2:P2', 'Q2:S2',
-    'B10:Q10', 'R10:S10',
-    'C11:F11', 'I11:J11', 'M11:O11', 'R11:S11', 'R12:S12',
+    'A1:AK1', 'A2:M2', 'V2:AD2', 'AF2:AK2',
+    'B10:AG10', 'AH10:AK10',
+    'D11:K11', 'P11:S11', 'X11:AC11', 'AH11:AK11', 'AH12:AK12',
     'A14:A16'
   ];
-  const colLetter = (i) => String.fromCharCode(65 + i);
   for (let i = 0; i < 9; i++) {
-    const c1 = colLetter(1 + i * 2);
-    const c2 = colLetter(2 + i * 2);
+    const c1 = colLetter(1 + i * 4);
+    const c2 = colLetter(4 + i * 4);
     merges.push(`${c1}3:${c2}3`, `${c1}4:${c2}4`, `${c1}5:${c2}5`, `${c1}7:${c2}7`, `${c1}8:${c2}8`);
     if (i % 2 === 1) merges.push(`${c1}14:${c2}15`);
     else merges.push(`${c1}15:${c2}16`);
   }
-  for (let i = 0; i < 9; i++) {
-    const c1 = 1 + i * 2;
-    const c2 = c1 + 1;
-    setCell(16, c1, 18 - i * 2, 0);
-    setCell(16, c2, '', 0);
-    merges.push(`${colLetter(c1)}17:${colLetter(c2)}17`);
+
+  for (let k = 0; k < 17; k++) {
+    const tStart = 2 + k * 2;
+    const tEnd = tStart + 1;
+    setCell(16, tStart, 18 - k, 0);
+    setCell(16, tEnd, '', 0);
+    merges.push(`${colLetter(tStart)}17:${colLetter(tEnd)}17`);
   }
 
-  const colWidths = [9, ...Array(18).fill(6.5)];
+  const colWidths = [9, ...Array(36).fill(3.25)];
   const rowHeights = [34, 22, 24, 22, 34, 10, 34, 24, 10, 28, 28, 20, 8, 26, 26, 26, 20];
   const blob = LocalXlsx.buildWorkbook(grid, merges, colWidths, rowHeights);
   const dateStr = document.getElementById('recDate').value || '空白範本';
