@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="貯坑高度紀錄">
+  <title>高雄市南區資源回收廠垃圾貯坑高度紀錄單</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .panel {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    input[type="date"], input[type="text"] {
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .badge {
+      margin-left: auto;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    button {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .btn-main { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .btn-sub { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .btn-del { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .note {
+      font-size: 13px;
+      color: #475569;
+      background: #f8fafc;
+      border-left: 4px solid #0f766e;
+      padding: 7px 10px;
+    }
+    .scroll { overflow-x: auto; }
+    #reportCover {
+      background: #fff;
+      border: 2px solid #334155;
+      padding: 18px;
+      min-width: 960px;
+    }
+    .head { text-align: center; margin-bottom: 10px; }
+    .head h1 { margin: 0 0 6px; font-size: 22px; }
+    .head div { font-size: 15px; font-weight: 700; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    th, td {
+      border: 1px solid #334155;
+      padding: 6px 3px;
+      text-align: center;
+      word-break: break-word;
+    }
+    th { background: #f1f5f9; }
+    .lbl { width: 88px; background: #f8fafc; font-weight: 700; }
+    .rel td { background: #fafafa; font-size: 12px; }
+    .raw {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 4px 2px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .z { background: #f0fdfa; color: #0f766e; font-weight: 700; font-size: 14px; }
+    .avg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #334155;
+      background: #f8fafc;
+      padding: 8px 18px;
+      margin-bottom: 14px;
+    }
+    .avg {
+      flex: 1;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .avg span { color: #0f766e; }
+    .compass-inline {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      color: #0f172a;
+      min-width: 74px;
+    }
+    .plan-section {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .plan-vlabel {
+      width: 34px;
+      border: 1.5px solid #334155;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      padding: 8px 0;
+      font-size: 15px;
+      font-weight: 700;
+      background: #ffffff;
+    }
+    .plan-canvas {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .plan-boxes {
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .p-box {
+      flex: 1;
+      border: 1.5px solid #334155;
+      background: #ffffff;
+      height: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 3px 2px;
+    }
+    .p-box.low {
+      margin-top: 12px;
+    }
+    .p-box.high {
+      margin-top: 0;
+    }
+    .p-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .p-sub {
+      font-size: 10.5px;
+      color: #334155;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .plan-nums {
+      display: flex;
+      padding: 6px 0 2px;
+    }
+    .plan-nums span {
+      flex: 1;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 520px;
+      padding: 16px;
+    }
+    .modal-box textarea {
+      width: 100%;
+      height: 220px;
+      margin: 10px 0;
+      padding: 8px;
+      font-size: 14px;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .panel, .modal { display: none !important; }
+      .scroll { overflow: visible; }
+      #reportCover { min-width: 0; width: 100%; }
+      .raw { border: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <div class="row">
+        <label>日期 <input id="d" type="date"></label>
+        <span>班別
+          <label><input type="radio" name="s" value="早班" checked> 早班</label>
+          <label><input type="radio" name="s" value="中班"> 中班</label>
+          <label><input type="radio" name="s" value="夜班"> 夜班</label>
+        </span>
+        <label>填表人 <input id="op" type="text" placeholder="輸入姓名"></label>
+        <span class="badge">✓ 資料只存在本機，不怕誤關</span>
+      </div>
+      <div class="btns">
+        <button id="shotBtn" class="btn-main" type="button">📸 封面截圖</button>
+        <button id="copyShotBtn" class="btn-sub" type="button">🖼 複製封面截圖</button>
+        <button id="lineBtn" type="button">🟢 LINE 匯出</button>
+        <button id="pdfBtn" type="button">🔴 開啟 / 下載 PDF</button>
+        <button id="xlsxBtn" type="button">📗 匯出 Excel (.xlsx)</button>
+        <button id="appBtn" type="button" hidden>📲 安裝 APP</button>
+        <button id="clrBtn" class="btn-del" type="button">🗑 清空重填</button>
+      </div>
+      <div class="note">
+        💡 <b>計算規則：</b>每格固定以 <b>43 − 每日量測數字 = 正確高度(Z)</b>（例如輸入 13.9，自動算出 29.1），再將南、北側所有正確高度(Z)加總後<b>固定除以 18</b>（資料自動暫存於自己手機／電腦）。
+      </div>
+    </div>
+
+    <div class="scroll">
+      <div id="reportCover">
+        <div class="head">
+          <h1>高雄市南區資源回收廠垃圾貯坑高度紀錄單</h1>
+          <div id="metaLine">年 月 日</div>
+        </div>
+        <table id="tbl"></table>
+        <div class="avg-row">
+          <div class="avg">貯坑平均高度為 (<span id="sumTxt">0.0</span>) ÷ 18 = (<span id="avgTxt">0.00</span> m)</div>
+          <div class="compass-inline">
+            <div>南</div>
+            <div>↑</div>
+            <div>東← →西</div>
+            <div>↓</div>
+            <div>北</div>
+          </div>
+        </div>
+        <div class="plan-section">
+          <div class="plan-vlabel">
+            <span>平</span>
+            <span>面</span>
+            <span>圖</span>
+          </div>
+          <div class="plan-canvas">
+            <div id="planBoxes" class="plan-boxes"></div>
+            <div id="planNums" class="plan-nums"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal" class="modal">
+    <div class="modal-box">
+      <b>🟢 LINE 交班明細（請全選複製）</b>
+      <textarea id="lineOut"></textarea>
+      <div style="text-align:right">
+        <button id="copyBtn" class="btn-main" type="button">一鍵全選複製</button>
+        <button id="closeBtn" type="button">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'ks_south_bunker_v7';
+    const DOORS = [18, 16, 14, 12, 10, 8, 6, 4, 2];
+    const REL = ['東側維修平台', '#4爐', '14號平台', '#3爐', '10號平台', '#2爐', '6號平台', '#1爐', '西側維修平台'];
+    const PLAN_ITEMS = [
+      { title: '東側維修平台', sub: '18號門相對位', level: 'low' },
+      { title: '#4爐', sub: '16號門相對位', level: 'high' },
+      { title: '14平台', sub: '14號門相對位', level: 'low' },
+      { title: '#3爐', sub: '12號門相對位', level: 'high' },
+      { title: '10平台', sub: '10號門相對位', level: 'low' },
+      { title: '#2爐', sub: '8號門相對位', level: 'high' },
+      { title: '6平台', sub: '6號門相對位', level: 'low' },
+      { title: '#1爐', sub: '4號門相對位', level: 'high' },
+      { title: '西側維修平台', sub: '2號門相對位', level: 'low' }
+    ];
+    const PLAN_NUMS = [18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+
+    const tbl = document.getElementById('tbl');
+    tbl.innerHTML =
+      '<tr><th class="lbl">傾卸門</th>' + DOORS.map(n => '<th>' + n + '號-南</th>').join('') + '</tr>' +
+      '<tr><td class="lbl">量測數字</td>' + DOORS.map(n => '<td><input class="raw" type="number" step="0.1" data-k="s' + n + '"></td>').join('') + '</tr>' +
+      '<tr><td class="lbl">高度(Z)</td>' + DOORS.map(n => '<td class="z" id="zs' + n + '"></td>').join('') + '</tr>' +
+      '<tr class="rel"><td class="lbl">相對位</td>' + REL.map(t => '<td>' + t + '</td>').join('') + '</tr>' +
+      '<tr><td class="lbl">高度(Z)</td>' + DOORS.map(n => '<td class="z" id="zn' + n + '"></td>').join('') + '</tr>' +
+      '<tr><td class="lbl">量測數字</td>' + DOORS.map(n => '<td><input class="raw" type="number" step="0.1" data-k="n' + n + '"></td>').join('') + '</tr>' +
+      '<tr><th class="lbl">傾卸門</th>' + DOORS.map(n => '<th>' + n + '號門-北</th>').join('') + '</tr>';
+
+    document.getElementById('planBoxes').innerHTML = PLAN_ITEMS.map(item =>
+      '<div class="p-box ' + item.level + '">' +
+        '<div class="p-title">' + item.title + '</div>' +
+        '<div class="p-sub">' + item.sub + '</div>' +
+      '</div>'
+    ).join('');
+
+    document.getElementById('planNums').innerHTML = PLAN_NUMS.map(n => '<span>' + n + '</span>').join('');
+
+    const dEl = document.getElementById('d');
+    const opEl = document.getElementById('op');
+    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+    function getShift() {
+      const c = document.querySelector('input[name="s"]:checked');
+      return c ? c.value : '早班';
+    }
+
+    function calc() {
+      const vals = {};
+      let sum = 0;
+      document.querySelectorAll('.raw').forEach(inp => {
+        const k = inp.dataset.k;
+        const v = inp.value.trim();
+        vals[k] = v;
+        const cell = document.getElementById('z' + k);
+        if (v !== '' && !isNaN(Number(v))) {
+          const z = Math.round((43 - Number(v)) * 10) / 10;
+          cell.textContent = z.toFixed(1);
+          sum += z;
+        } else {
+          cell.textContent = '';
+        }
+      });
+      sum = Math.round(sum * 10) / 10;
+      const avg = Math.round((sum / 18) * 100) / 100;
+      document.getElementById('sumTxt').textContent = sum.toFixed(1);
+      document.getElementById('avgTxt').textContent = avg.toFixed(2);
+      const p = (dEl.value || today).split('-');
+      document.getElementById('metaLine').textContent =
+        Number(p[0]) + ' 年 ' + Number(p[1]) + ' 月 ' + Number(p[2]) + ' 日　班別：' + getShift() +
+        (opEl.value.trim() ? '　填表人：' + opEl.value.trim() : '');
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ d: dEl.value, s: getShift(), op: opEl.value, vals }));
+      } catch (e) {}
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      dEl.value = (saved && saved.d) ? saved.d : today;
+      opEl.value = (saved && saved.op) ? saved.op : '';
+      if (saved && saved.s) {
+        const r = document.querySelector('input[name="s"][value="' + saved.s + '"]');
+        if (r) r.checked = true;
+      }
+      if (saved && saved.vals) {
+        document.querySelectorAll('.raw').forEach(inp => {
+          if (saved.vals[inp.dataset.k] !== undefined) inp.value = saved.vals[inp.dataset.k];
+        });
+      }
+    } catch (e) {
+      dEl.value = today;
+    }
+    calc();
+
+    dEl.onchange = calc;
+    opEl.oninput = calc;
+    document.querySelectorAll('input[name="s"]').forEach(r => r.onchange = calc);
+    document.querySelectorAll('.raw').forEach(inp => inp.oninput = calc);
+
+    function renderCoverCanvas() {
+      const W = 1800;
+      const H = 940;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const fontFamily = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold 40px ' + fontFamily;
+      ctx.fillText('高雄市南區資源回收廠垃圾貯坑高度紀錄單', W / 2, 82);
+
+      ctx.font = 'bold 24px ' + fontFamily;
+      ctx.fillText(document.getElementById('metaLine').textContent, W / 2, 134);
+
+      const x0 = 56;
+      const y0 = 172;
+      const lblW = 152;
+      const colW = (W - 112 - lblW) / 9;
+      const rowH = 56;
+
+      const rows = [
+        { bg: '#f1f5f9', fg: '#0f172a', bold: true, label: '傾卸門', cells: DOORS.map(n => n + '號-南') },
+        { bg: '#ffffff', fg: '#0f172a', bold: true, label: '量測數字', cells: DOORS.map(n => document.querySelector('[data-k="s' + n + '"]').value || '') },
+        { bg: '#f0fdfa', fg: '#0f766e', bold: true, label: '高度(Z)', cells: DOORS.map(n => document.getElementById('zs' + n).textContent || '') },
+        { bg: '#fafafa', fg: '#334155', bold: false, label: '相對位', cells: REL },
+        { bg: '#f0fdfa', fg: '#0f766e', bold: true, label: '高度(Z)', cells: DOORS.map(n => document.getElementById('zn' + n).textContent || '') },
+        { bg: '#ffffff', fg: '#0f172a', bold: true, label: '量測數字', cells: DOORS.map(n => document.querySelector('[data-k="n' + n + '"]').value || '') },
+        { bg: '#f1f5f9', fg: '#0f172a', bold: true, label: '傾卸門', cells: DOORS.map(n => n + '號門-北') }
+      ];
+
+      ctx.lineWidth = 2;
+      rows.forEach((r, ri) => {
+        const y = y0 + ri * rowH;
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(x0, y, lblW, rowH);
+        ctx.strokeRect(x0, y, lblW, rowH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 21px ' + fontFamily;
+        ctx.fillText(r.label, x0 + lblW / 2, y + rowH / 2);
+
+        r.cells.forEach((txt, ci) => {
+          const x = x0 + lblW + ci * colW;
+          ctx.fillStyle = r.bg;
+          ctx.fillRect(x, y, colW, rowH);
+          ctx.strokeRect(x, y, colW, rowH);
+          ctx.fillStyle = r.fg;
+          ctx.font = (r.bold ? 'bold ' : '') + (r.label === '相對位' ? '18px ' : '22px ') + fontFamily;
+          ctx.fillText(txt, x + colW / 2, y + rowH / 2);
+        });
+      });
+
+      const avgY = y0 + rows.length * rowH + 22;
+      const avgH = 104;
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(x0, avgY, W - 112, avgH);
+      ctx.strokeRect(x0, avgY, W - 112, avgH);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 28px ' + fontFamily;
+      ctx.fillText(
+        '貯坑平均高度為 (' + document.getElementById('sumTxt').textContent + ') ÷ 18 = (' +
+        document.getElementById('avgTxt').textContent + ' m)',
+        W / 2 - 40,
+        avgY + avgH / 2
+      );
+
+      ctx.font = 'bold 17px ' + fontFamily;
+      const compCx = W - 125;
+      ['南', '↑', '東← →西', '↓', '北'].forEach((t, i) => {
+        ctx.fillText(t, compCx, avgY + 18 + i * 17);
+      });
+
+      const py = avgY + avgH + 26;
+      const vW = 54;
+      const vH = 166;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x0, py, vW, vH);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(x0, py, vW, vH);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 24px ' + fontFamily;
+      ['平', '面', '圖'].forEach((ch, idx) => {
+        ctx.fillText(ch, x0 + vW / 2, py + 36 + idx * 47);
+      });
+
+      const areaX = x0 + vW + 18;
+      const areaW = W - 112 - vW - 18;
+      const gap = 8;
+      const boxW = (areaW - gap * 8) / 9;
+      const boxH = 98;
+      const highY = py + 2;
+      const lowY = py + 24;
+
+      PLAN_ITEMS.forEach((item, i) => {
+        const bx = areaX + i * (boxW + gap);
+        const by = item.level === 'high' ? highY : lowY;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(bx, by, boxW, boxH);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(bx, by, boxW, boxH);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 22px ' + fontFamily;
+        ctx.fillText(item.title, bx + boxW / 2, by + 35);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '17px ' + fontFamily;
+        ctx.fillText(item.sub, bx + boxW / 2, by + 68);
+      });
+
+      const lineY = py + 132;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(areaX, lineY);
+      ctx.lineTo(areaX + areaW, lineY);
+      ctx.stroke();
+
+      const numStep = areaW / 17;
+      ctx.fillStyle = '#1e293b';
+      ctx.font = '600 20px ' + fontFamily;
+      PLAN_NUMS.forEach((n, idx) => {
+        ctx.fillText(String(n), areaX + (idx + 0.5) * numStep, lineY + 24);
+      });
+
+      return canvas;
+    }
+
+    function downloadCanvas(canvas) {
+      const a = document.createElement('a');
+      a.download = '貯坑高度紀錄單_' + dEl.value + '_' + getShift() + '.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    document.getElementById('shotBtn').onclick = () => {
+      const btn = document.getElementById('shotBtn');
+      btn.disabled = true;
+      btn.textContent = '截圖中...';
+      try {
+        downloadCanvas(renderCoverCanvas());
+      } catch (e) {
+        alert('截圖失敗，請重試。');
+      }
+      btn.disabled = false;
+      btn.textContent = '📸 封面截圖';
+    };
+
+    document.getElementById('copyShotBtn').onclick = async () => {
+      const btn = document.getElementById('copyShotBtn');
+      btn.disabled = true;
+      btn.textContent = '產生中...';
+      try {
+        const canvas = renderCoverCanvas();
+        if (navigator.clipboard && window.ClipboardItem) {
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          alert('已複製封面截圖，可直接貼到 LINE 群組。');
+        } else {
+          downloadCanvas(canvas);
+          alert('此瀏覽器不支援直接複製圖片，已改為下載 PNG。');
+        }
+      } catch (e) {
+        alert('複製截圖失敗，請改按「封面截圖」。');
+      }
+      btn.disabled = false;
+      btn.textContent = '🖼 複製封面截圖';
+    };
+
+    document.getElementById('lineBtn').onclick = () => {
+      const sLine = DOORS.map(n => n + '南:' + (document.getElementById('zs' + n).textContent || '-')).join('、');
+      const nLine = DOORS.map(n => n + '北:' + (document.getElementById('zn' + n).textContent || '-')).join('、');
+      document.getElementById('lineOut').value =
+        '高雄市南區資源回收廠垃圾貯坑高度紀錄單\n' +
+        '日期：' + dEl.value + '（' + getShift() + '）\n' +
+        '填表人：' + (opEl.value.trim() || '未填寫') + '\n' +
+        '南側高度(Z)：' + sLine + '\n' +
+        '北側高度(Z)：' + nLine + '\n' +
+        '平均高度：(' + document.getElementById('sumTxt').textContent + ') ÷ 18 = ' +
+        document.getElementById('avgTxt').textContent + ' m';
+      document.getElementById('modal').classList.add('open');
+    };
+
+    document.getElementById('copyBtn').onclick = async () => {
+      const box = document.getElementById('lineOut');
+      box.select();
+      try {
+        await navigator.clipboard.writeText(box.value);
+        alert('已複製');
+      } catch (e) {
+        document.execCommand('copy');
+      }
+    };
+
+    document.getElementById('closeBtn').onclick = () => document.getElementById('modal').classList.remove('open');
+    document.getElementById('pdfBtn').onclick = () => window.print();
+
+    function xmlEsc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function colName(idx) {
+      let name = '';
+      let n = idx + 1;
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        name = String.fromCharCode(65 + rem) + name;
+        n = Math.floor((n - 1) / 26);
+      }
+      return name;
+    }
+
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZip(entries) {
+      const enc = new TextEncoder();
+      const parts = [];
+      const central = [];
+      let offset = 0;
+
+      entries.forEach(entry => {
+        const nameBytes = enc.encode(entry.name);
+        const dataBytes = enc.encode(entry.data);
+        const crc = crc32(dataBytes);
+
+        const local = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(local.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x21, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        local.set(nameBytes, 30);
+
+        parts.push(local, dataBytes);
+
+        const cd = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(cd.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x21, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        cd.set(nameBytes, 46);
+        central.push(cd);
+
+        offset += local.length + dataBytes.length;
+      });
+
+      const cdSize = central.reduce((s, a) => s + a.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...parts, ...central, eocd], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+    }
+
+    document.getElementById('xlsxBtn').onclick = () => {
+      const rows = [
+        ['高雄市南區資源回收廠垃圾貯坑高度紀錄單'],
+        ['日期', dEl.value, '班別', getShift(), '填表人', opEl.value.trim()],
+        ['傾卸門', ...DOORS.map(n => n + '號-南')],
+        ['南側量測數字', ...DOORS.map(n => document.querySelector('[data-k="s' + n + '"]').value)],
+        ['南側高度(Z)', ...DOORS.map(n => document.getElementById('zs' + n).textContent)],
+        ['相對位', ...REL],
+        ['北側高度(Z)', ...DOORS.map(n => document.getElementById('zn' + n).textContent)],
+        ['北側量測數字', ...DOORS.map(n => document.querySelector('[data-k="n' + n + '"]').value)],
+        ['傾卸門', ...DOORS.map(n => n + '號門-北')],
+        ['總和', Number(document.getElementById('sumTxt').textContent), '貯坑平均高度(m)', Number(document.getElementById('avgTxt').textContent)]
+      ];
+
+      const sheetRows = rows.map((r, ri) => {
+        const cells = r.map((val, ci) => {
+          const ref = colName(ci) + (ri + 1);
+          if (typeof val === 'number' && !isNaN(val)) {
+            return '<c r="' + ref + '"><v>' + val + '</v></c>';
+          }
+          return '<c r="' + ref + '" t="inlineStr"><is><t>' + xmlEsc(val) + '</t></is></c>';
+        }).join('');
+        return '<row r="' + (ri + 1) + '">' + cells + '</row>';
+      }).join('');
+
+      const blob = buildZip([
+        {
+          name: '[Content_Types].xml',
+          data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'
+        },
+        {
+          name: '_rels/.rels',
+          data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'
+        },
+        {
+          name: 'xl/workbook.xml',
+          data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="貯坑高度紀錄" sheetId="1" r:id="rId1"/></sheets></workbook>'
+        },
+        {
+          name: 'xl/_rels/workbook.xml.rels',
+          data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'
+        },
+        {
+          name: 'xl/worksheets/sheet1.xml',
+          data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + sheetRows + '</sheetData></worksheet>'
+        }
+      ]);
+
+      const a = document.createElement('a');
+      a.download = '貯坑高度紀錄單_' + dEl.value + '_' + getShift() + '.xlsx';
+      a.href = URL.createObjectURL(blob);
+      a.click();
+    };
+
+    document.getElementById('clrBtn').onclick = () => {
+      if (!confirm('確定清空目前內容？')) return;
+      opEl.value = '';
+      document.querySelectorAll('.raw').forEach(inp => inp.value = '');
+      calc();
+    };
+
+    const svgText = [
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">',
+      '<rect width="512" height="512" rx="96" fill="#0f766e"/>',
+      '<text x="256" y="300" text-anchor="middle" font-size="220" font-family="sans-serif" font-weight="bold" fill="#ffffff">貯</text>',
+      '</svg>'
+    ].join('');
+    const icon = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+    const apple = document.createElement('link');
+    apple.rel = 'apple-touch-icon';
+    apple.href = icon;
+    document.head.appendChild(apple);
+
+    const mf = document.createElement('link');
+    mf.rel = 'manifest';
+    mf.href = URL.createObjectURL(new Blob([JSON.stringify({
+      name: '高雄市南區資源回收廠垃圾貯坑高度紀錄單',
+      short_name: '貯坑高度紀錄',
+      start_url: location.href,
+      display: 'standalone',
+      background_color: '#f1f5f9',
+      theme_color: '#0f766e',
+      icons: [
+        { src: icon, sizes: '192x192', type: 'image/svg+xml' },
+        { src: icon, sizes: '512x512', type: 'image/svg+xml' }
+      ]
+    })], { type: 'application/manifest+json' }));
+    document.head.appendChild(mf);
+
+    let promptEvt = null;
+    const appBtn = document.getElementById('appBtn');
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      promptEvt = e;
+      appBtn.hidden = false;
+    });
+    appBtn.onclick = async () => {
+      if (!promptEvt) return;
+      promptEvt.prompt();
+      await promptEvt.userChoice;
+      promptEvt = null;
+      appBtn.hidden = true;
+    };
+  </script>
+</body>
+</html>
